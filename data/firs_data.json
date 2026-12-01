@@ -1,0 +1,65 @@
+[
+  {
+    "fir_id": "FIR-2026-DEL-0102",
+    "police_station": "Kashmere Gate PS, Delhi",
+    "crime_type": "Inter-State Arms Trafficking",
+    "date": "2026-05-12",
+    "accused": "Vikram alias Vicky",
+    "report_text": "Accused Vikram intercepted in white Scorpio DL-1CA-4092 carrying 4 illegal country-made .32 pistols and ammunition. Confessed receiving weapon consignment from Meerut handler.",
+    "mo_description": "Weapons transported via highway corridors at night hidden inside custom cavities behind vehicle bumper."
+  },
+  {
+    "fir_id": "FIR-2026-UP-0884",
+    "police_station": "Civil Lines PS, Meerut",
+    "crime_type": "Hawala Operations & Arms Stockpile",
+    "date": "2026-06-03",
+    "accused": "Rohit Verma",
+    "report_text": "Raid at Transport Nagar warehouse. Rohit Verma caught with Rs 18.5 Lakh cash ledgers and multiple shell firm bank stamps under Apex Traders.",
+    "mo_description": "Rooftop terrace entry using iron crowbar. Safe cut with gas cutter between 2:00 AM - 3:30 AM. CCTV cameras spray-painted with black aerosol."
+  },
+  {
+    "fir_id": "FIR-2026-MUM-0451",
+    "police_station": "Bandra PS, Mumbai",
+    "crime_type": "Commercial Narcotics Smuggling",
+    "date": "2026-07-19",
+    "accused": "Farhan Sheikh",
+    "report_text": "Anti-Narcotics cell intercepted Farhan Sheikh near BKC with 2.4 kg Methamphetamine. Phone intercepts indicate Dubai/Meerut financing via Apex firm.",
+    "mo_description": "Consignment delivery coordinated via dead-drop at secluded commercial parking using encrypted messaging."
+  },
+  {
+    "fir_id": "FIR-2026-WB-0312",
+    "police_station": "Park Street PS, Kolkata",
+    "crime_type": "SIM-Box Cyber Fraud & OTP Hijacking",
+    "date": "2026-08-02",
+    "accused": "Tariq Anwar",
+    "report_text": "Tariq Anwar apprehended with 64-port SIM box and 1,200 mule SIM cards used for routing spoofed VoIP calls to bank customers.",
+    "mo_description": "High-frequency SIM rotation using virtual VoIP gateways to evade tower geolocation."
+  },
+  {
+    "fir_id": "FIR-2026-RJ-0559",
+    "police_station": "Sindhi Camp PS, Jaipur",
+    "crime_type": "Highway Truck Hijack & Extortion",
+    "date": "2026-08-20",
+    "accused": "Anil Yadav",
+    "report_text": "Anil Yadav intercepted at Jaipur-Ajmer highway bypass extorting interstate cargo container. Cash wired directly to Meerut intermediary accounts.",
+    "mo_description": "Container tracking jammer used on NH-48; hijacked vehicle shifted to private godown before sunrise."
+  },
+  {
+    "fir_id": "FIR-2026-DEL-1049",
+    "police_station": "Civil Lines PS, North Delhi",
+    "crime_type": "Blind Commercial Vault Burglary",
+    "date": "2026-08-28",
+    "accused": "Unknown Thieves",
+    "report_text": "High-security commercial bullion vault broken into at midnight. No fingerprints or identifiable facial footage recovered.",
+    "mo_description": "Forced terrace door breach using iron crowbar. Safe cut open with oxy-acetylene torch between 2:30 AM - 4:00 AM. CCTV lenses blinded using black spray paint."
+  },
+  {
+    "fir_id": "FIR-2026-DL-0991",
+    "police_station": "Geeta Colony PS, Delhi",
+    "crime_type": "Detained on Suspicion / Local Driver",
+    "date": "2026-05-13",
+    "accused": "Ramesh Chand",
+    "report_text": "Ramesh Chand detained near Yamuna Bank while driving rental cab. Police suspected him of aiding arms couriers, but investigation reveals zero links with syndicate.",
+    "mo_description": "None. Local driver operating daytime taxi shift. No criminal record or technical evasion pattern found."
+  }
+]

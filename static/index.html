@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRIMENET // APEX INTEL COMMAND HUD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #020617;
+      font-family: 'Chakra Petch', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .scanline {
+      background: linear-gradient(
+        to bottom,
+        rgba(255,255,255,0),
+        rgba(255,255,255,0) 50%,
+        rgba(0, 0, 0, 0.35) 50%,
+        rgba(0, 0, 0, 0.35)
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+    .tactical-grid {
+      background-size: 28px 28px;
+      background-image: 
+        linear-gradient(to right, rgba(15, 23, 42, 0.7) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.7) 1px, transparent 1px);
+    }
+    .glow-red {
+      box-shadow: 0 0 25px -4px rgba(239, 68, 68, 0.6);
+      animation: pulseRed 2.5s infinite;
+    }
+    @keyframes pulseRed {
+      0%, 100% { border-color: rgba(239, 68, 68, 1); }
+      50% { border-color: rgba(239, 68, 68, 0.3); }
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen relative p-3 selection:bg-cyan-500 selection:text-black">
+
+  <div class="fixed inset-0 scanline z-40 pointer-events-none opacity-30"></div>
+
+  <div class="max-w-[1780px] mx-auto space-y-2.5 relative z-10">
+
+    <!-- Top Command Console Header -->
+    <header class="bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-2.5 shadow-2xl backdrop-blur-md flex justify-between items-center relative overflow-hidden">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-lg font-black shadow-lg shadow-cyan-500/20 border border-cyan-300/30">
+          ⚡
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[9px] uppercase tracking-widest font-mono bg-cyan-950 text-cyan-400 border border-cyan-800/60 px-1.5 py-0.5 rounded">NCRB-DIRECT-ACCESS // NODE #779</span>
+            <span class="flex h-2 w-2 relative">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span class="text-[10px] text-emerald-400 font-mono tracking-wider">LIVE TELEMETRY STREAM</span>
+          </div>
+          <h1 class="text-lg font-bold tracking-wider text-white uppercase mt-0.5 flex items-center gap-2">
+            CRIMENET <span class="text-cyan-400 font-mono text-xs tracking-normal">// XAI Multi-Source Intelligence Matrix</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Center Ticker -->
+      <div class="hidden xl:flex items-center gap-6 font-mono text-xs border-x border-slate-800/80 px-6">
+        <div>
+          <span class="text-slate-500 text-[10px] block">TOTAL ACCUSED INGESTED</span>
+          <span class="text-slate-200 font-bold">6 Syndicate + 1 Disconnected</span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-[10px] block">LAUNDERED POOL</span>
+          <span class="text-emerald-400 font-bold">₹15,50,000</span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-[10px] block">THREAT STATUS</span>
+          <span class="text-red-400 font-bold animate-pulse">DEFCON 2 CRITICAL</span>
+        </div>
+      </div>
+
+      <!-- Right Tactical Filters -->
+      <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs">
+        <button onclick="setTab('ALL')" id="tab-ALL" class="px-3 py-1.5 font-bold rounded-lg bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 flex items-center gap-1.5 transition">
+          <span>🌐</span> All Syndicate
+        </button>
+        <button onclick="setTab('BANK')" id="tab-BANK" class="px-2.5 py-1.5 font-medium rounded-lg text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+          <span>💳</span> Bank Trail
+        </button>
+        <button onclick="setTab('CALLS')" id="tab-CALLS" class="px-2.5 py-1.5 font-medium rounded-lg text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+          <span>📞</span> Call Logs
+        </button>
+        <button onclick="setTab('FIR')" id="tab-FIR" class="px-2.5 py-1.5 font-medium rounded-lg text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+          <span>⚖️</span> Cases & Disconnected
+        </button>
+        <button onclick="setTab('CHURN')" id="tab-CHURN" class="px-2.5 py-1.5 font-medium rounded-lg text-amber-400 border border-amber-500/30 hover:bg-amber-500/10 flex items-center gap-1.5 transition">
+          <span>📱</span> IMEI Churn
+        </button>
+        <button onclick="setTab('COLOC')" id="tab-COLOC" class="px-2.5 py-1.5 font-medium rounded-lg text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/10 flex items-center gap-1.5 transition">
+          <span>📍</span> Co-Location
+        </button>
+        <button onclick="setTab('COMPARE_FIR')" id="tab-COMPARE_FIR" class="px-3 py-1.5 font-bold rounded-lg text-amber-300 bg-amber-950/60 border border-amber-500/70 hover:bg-amber-900/60 flex items-center gap-1.5 shadow-lg shadow-amber-900/40 transition">
+          <span>⚡</span> Compare FIRs
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Deck Grid -->
+    <div class="grid grid-cols-12 gap-3">
+
+      <!-- Left Column (Primary Workspace) -->
+      <div class="col-span-12 lg:col-span-9 space-y-2.5">
+
+        <!-- VIEW 1: SYNDICATE WAR ROOM -->
+        <div id="view-ALL" class="space-y-2.5">
+          
+          <!-- Mastermind Apex Card -->
+          <div class="bg-gradient-to-r from-red-950/80 via-slate-950 to-slate-900/90 p-4 rounded-2xl border-2 border-red-600/80 glow-red relative overflow-hidden flex justify-between items-center">
+            <div class="flex items-center gap-4">
+              <div onclick="showEntityDossier('kabir')" class="cursor-pointer w-14 h-14 rounded-xl bg-red-600/20 border-2 border-red-500 flex items-center justify-center text-3xl shadow-inner relative hover:scale-105 transition">
+                👑
+                <span class="absolute -bottom-2 -right-2 bg-red-600 text-white font-mono text-[9px] font-bold px-1.5 py-0.2 rounded">APEX</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[9px] bg-red-600/30 text-red-300 border border-red-500/50 font-mono font-bold px-2 py-0.5 rounded tracking-widest">
+                    PRIMARY SYNDICATE ARCHITECT
+                  </span>
+                  <span class="text-xs text-slate-400 font-mono">Centrality Influence: <b class="text-amber-400 font-bold">96.2%</b></span>
+                  <span class="text-[10px] font-mono bg-slate-900 border border-slate-800 text-slate-300 px-2 py-0.5 rounded">Risk Factor: Grade A</span>
+                </div>
+                <h2 class="text-xl font-black tracking-wide text-white mt-0.5">
+                  KABIR KHAN <span class="text-xs text-slate-400 font-mono font-normal">// Alias: "Boss K" (Apex Traders Dubai/Meerut)</span>
+                </h2>
+                <p class="text-xs text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                  Operates zero field presence. Remotely orchestrates 5 state divisions through encrypted VoIP gateways, shell company accounts, and cross-state couriers.
+                </p>
+              </div>
+            </div>
+
+            <div class="text-right border-l border-slate-800/80 pl-6 space-y-1">
+              <span class="text-[10px] font-mono text-slate-500 block uppercase">Forensic Hawala Inflow</span>
+              <span class="text-xl font-mono font-bold text-emerald-400">₹15,50,000</span>
+              <div class="flex items-center gap-2 justify-end pt-1">
+                <span class="text-[10px] text-amber-400 font-mono bg-amber-950/40 border border-amber-800/40 px-1.5 py-0.5 rounded">5 State Cells</span>
+                <span class="text-[10px] text-cyan-400 font-mono bg-cyan-950/40 border border-cyan-800/40 px-1.5 py-0.5 rounded">3 Shell Firms</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Operatives Grid (Including Disconnected Suspect Indicator) -->
+          <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-800/60 pb-2">
+              <span class="text-xs font-mono text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span> Intercepted Field Network Operatives
+              </span>
+              <span class="text-[11px] text-slate-500 font-mono">Click card to project individual evidentiary record</span>
+            </div>
+
+            <div class="grid grid-cols-6 gap-2">
+              <div onclick="showEntityDossier('vikram')" class="cursor-pointer bg-slate-900/60 p-3 rounded-xl border border-slate-800 hover:border-purple-500 hover:bg-slate-900 transition hover:-translate-y-0.5 group">
+                <div class="flex justify-between items-center">
+                  <span class="text-[8px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 px-1.5 py-0.5 rounded">DELHI</span>
+                  <span class="text-[9px] text-red-400 font-mono font-bold">Arrested</span>
+                </div>
+                <h3 class="text-xs font-bold text-white mt-1.5 group-hover:text-purple-300 transition">Vikram (Vicky)</h3>
+                <p class="text-[10px] text-slate-400 mt-0.5">Arms Smuggling</p>
+                <div class="mt-2 pt-1 border-t border-slate-800 text-[9px] font-mono text-slate-500">
+                  Scorpio DL-1C
+                </div>
+              </div>
+
+              <div onclick="showEntityDossier('rohit')" class="cursor-pointer bg-slate-900/60 p-3 rounded-xl border border-slate-800 hover:border-emerald-500 hover:bg-slate-900 transition hover:-translate-y-0.5 group">
+                <div class="flex justify-between items-center">
+                  <span class="text-[8px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded">MEERUT</span>
+                  <span class="text-[9px] text-red-400 font-mono font-bold">Arrested</span>
+                </div>
+                <h3 class="text-xs font-bold text-white mt-1.5 group-hover:text-emerald-300 transition">Rohit Verma</h3>
+                <p class="text-[10px] text-slate-400 mt-0.5">Hawala Courier</p>
+                <div class="mt-2 pt-1 border-t border-slate-800 text-[9px] font-mono text-slate-500">
+                  ₹18.5L Cash
+                </div>
+              </div>
+
+              <div onclick="showEntityDossier('farhan')" class="cursor-pointer bg-slate-900/60 p-3 rounded-xl border border-slate-800 hover:border-amber-500 hover:bg-slate-900 transition hover:-translate-y-0.5 group">
+                <div class="flex justify-between items-center">
+                  <span class="text-[8px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded">MUMBAI</span>
+                  <span class="text-[9px] text-red-400 font-mono font-bold">Arrested</span>
+                </div>
+                <h3 class="text-xs font-bold text-white mt-1.5 group-hover:text-amber-300 transition">Farhan Sheikh</h3>
+                <p class="text-[10px] text-slate-400 mt-0.5">MD Narcotics</p>
+                <div class="mt-2 pt-1 border-t border-slate-800 text-[9px] font-mono text-slate-500">
+                  2.4kg Seized
+                </div>
+              </div>
+
+              <div onclick="showEntityDossier('tariq')" class="cursor-pointer bg-slate-900/60 p-3 rounded-xl border border-slate-800 hover:border-cyan-500 hover:bg-slate-900 transition hover:-translate-y-0.5 group">
+                <div class="flex justify-between items-center">
+                  <span class="text-[8px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.5 rounded">KOLKATA</span>
+                  <span class="text-[9px] text-red-400 font-mono font-bold">Arrested</span>
+                </div>
+                <h3 class="text-xs font-bold text-white mt-1.5 group-hover:text-cyan-300 transition">Tariq Anwar</h3>
+                <p class="text-[10px] text-slate-400 mt-0.5">SIM-Box VoIP</p>
+                <div class="mt-2 pt-1 border-t border-slate-800 text-[9px] font-mono text-slate-500">
+                  64-Port Box
+                </div>
+              </div>
+
+              <div onclick="showEntityDossier('anil')" class="cursor-pointer bg-slate-900/60 p-3 rounded-xl border border-slate-800 hover:border-rose-500 hover:bg-slate-900 transition hover:-translate-y-0.5 group">
+                <div class="flex justify-between items-center">
+                  <span class="text-[8px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 px-1.5 py-0.5 rounded">JAIPUR</span>
+                  <span class="text-[9px] text-red-400 font-mono font-bold">Arrested</span>
+                </div>
+                <h3 class="text-xs font-bold text-white mt-1.5 group-hover:text-rose-300 transition">Anil Yadav</h3>
+                <p class="text-[10px] text-slate-400 mt-0.5">Cargo Hijack</p>
+                <div class="mt-2 pt-1 border-t border-slate-800 text-[9px] font-mono text-slate-500">
+                  NH-48 Extortion
+                </div>
+              </div>
+
+              <!-- Disconnected / False Lead Suspect Card -->
+              <div onclick="showEntityDossier('ramesh')" class="cursor-pointer bg-slate-900/30 p-3 rounded-xl border border-dashed border-slate-700 hover:border-slate-400 transition hover:-translate-y-0.5 group">
+                <div class="flex justify-between items-center">
+                  <span class="text-[8px] font-mono font-bold bg-slate-800 text-slate-400 border border-slate-700 px-1.5 py-0.5 rounded">UNLINKED</span>
+                  <span class="text-[9px] text-amber-400 font-mono">Detained</span>
+                </div>
+                <h3 class="text-xs font-bold text-slate-300 mt-1.5 group-hover:text-white transition">Ramesh Chand</h3>
+                <p class="text-[10px] text-slate-500 mt-0.5">Rental Driver</p>
+                <div class="mt-2 pt-1 border-t border-slate-800 text-[9px] font-mono text-emerald-400">
+                  0 Network Links
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Telemetry HUD -->
+          <div class="grid grid-cols-12 gap-3">
+            <div class="col-span-7 bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1.5 font-mono">
+              <div class="flex justify-between items-center border-b border-slate-800 pb-1">
+                <span class="text-[10px] text-cyan-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span> LIVE INTERCEPT LOG STREAM
+                </span>
+                <span class="text-[9px] text-slate-500">Auto-Refreshed</span>
+              </div>
+              <div class="space-y-1 text-[10px] h-36 overflow-y-auto pr-1 text-slate-300">
+                <div class="p-1.5 bg-slate-900/60 rounded border border-slate-800/80 flex justify-between">
+                  <span><b class="text-cyan-400">[CDR-9941]</b> Vikram ➔ Kabir Khan (620s)</span>
+                  <span class="text-slate-500">TWR-DEL-01</span>
+                </div>
+                <div class="p-1.5 bg-slate-900/60 rounded border border-slate-800/80 flex justify-between">
+                  <span><b class="text-emerald-400">[TXN-1013]</b> Rohit Verma ➔ Apex Traders (₹4.5L)</span>
+                  <span class="text-amber-400">Hawala RTGS Flagged</span>
+                </div>
+                <div class="p-1.5 bg-slate-900/60 rounded border border-slate-800/80 flex justify-between">
+                  <span><b class="text-purple-400">[TWR-883]</b> IMEI 358941098234120 Co-located</span>
+                  <span class="text-purple-300">Meerut Warehouse</span>
+                </div>
+                <div class="p-1.5 bg-slate-900/60 rounded border border-slate-800/80 flex justify-between">
+                  <span><b class="text-rose-400">[CDR-8891]</b> Anil Yadav ➔ Kabir Khan (410s)</span>
+                  <span class="text-slate-500">TWR-JPR-05</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-5 bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1.5 font-mono">
+              <div class="flex justify-between items-center border-b border-slate-800 pb-1">
+                <span class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">
+                  MULTI-JURISDICTIONAL LINKAGE
+                </span>
+                <span class="text-[9px] text-emerald-400 font-bold">100% CORRELATED</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[9.5px]">
+                <div class="p-1.5 bg-slate-900/60 rounded border border-slate-800">
+                  <span class="text-slate-400 block">Delhi ➔ Meerut</span>
+                  <span class="text-white font-bold">Arms & Hawala</span>
+                </div>
+                <div class="p-1.5 bg-slate-900/60 rounded border border-slate-800">
+                  <span class="text-slate-400 block">Meerut ➔ Mumbai</span>
+                  <span class="text-white font-bold">Synthetic Drugs</span>
+                </div>
+                <div class="p-1.5 bg-slate-900/60 rounded border border-slate-800">
+                  <span class="text-slate-400 block">Kolkata ➔ Meerut</span>
+                  <span class="text-white font-bold">SIM-Box Mule Cashout</span>
+                </div>
+                <div class="p-1.5 bg-slate-900/60 rounded border border-slate-800">
+                  <span class="text-slate-400 block">Jaipur ➔ Meerut</span>
+                  <span class="text-white font-bold">NH-48 Extortion</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- VIEW 2: MASSIVE EXPANDED GRAPH CANVAS -->
+        <div id="view-GRAPH" class="hidden bg-slate-950 p-3.5 rounded-2xl border border-slate-800 relative shadow-2xl overflow-hidden">
+          <div class="flex justify-between items-center mb-2 px-1">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-mono uppercase tracking-widest text-cyan-400 flex items-center gap-2 font-bold">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+                <span id="graph-heading">INTELLIGENCE GRAPH MATRIX</span>
+              </span>
+            </div>
+            <span class="text-[11px] text-slate-400 font-mono">
+              [ 🖐️ DRAG NODES // CLICK ANY NODE OR ARROW FOR DIRECT EVIDENCE ]
+            </span>
+          </div>
+
+          <div class="w-full h-[620px] bg-slate-950/95 rounded-xl border border-slate-800 tactical-grid relative overflow-hidden">
+            <canvas id="graphCanvas"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Cinema Cyber Dossier -->
+      <div class="col-span-12 lg:col-span-3 bg-slate-950/90 p-4 rounded-2xl border border-slate-800 shadow-2xl flex flex-col justify-between h-[705px] backdrop-blur-md">
+        <div class="space-y-3 overflow-y-auto">
+          
+          <div class="border-b border-slate-800 pb-2.5 flex justify-between items-center">
+            <div>
+              <span class="text-[9px] font-mono uppercase tracking-widest text-slate-500 block">EVIDENTIARY RECORD</span>
+              <h3 id="dossier-title" class="font-bold text-sm text-white uppercase mt-0.5">TARGET PROFILE</h3>
+            </div>
+            <span id="dossier-tag" class="text-[10px] font-mono font-bold bg-red-500/20 text-red-400 border border-red-500/30 px-2 py-0.5 rounded">APEX KINGPIN</span>
+          </div>
+
+          <div id="dossier-details" class="text-xs space-y-2.5 font-mono"></div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-2.5">
+          <button 
+            id="court-dossier-btn"
+            onclick="openCourtModal()"
+            class="w-full py-2.5 bg-gradient-to-r from-red-700 to-red-800 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-xl shadow-red-950/50 transition tracking-wider uppercase font-mono"
+          >
+            <span>⚖️</span> Generate Section 65B Dossier
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Court Dossier Modal -->
+  <div id="court-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex justify-end">
+    <div class="w-full max-w-xl bg-slate-950 h-full border-l border-slate-800 p-6 flex flex-col justify-between overflow-y-auto font-mono">
+      <div class="space-y-4">
+        <div class="flex justify-between items-start border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-[9px] font-bold bg-cyan-500/20 text-cyan-400 px-2 py-0.5 rounded border border-cyan-500/30">
+              SEC. 65B CERTIFIED EVIDENCE
+            </span>
+            <h2 class="text-base font-bold text-white mt-1 uppercase">Chronological Forensic Chain</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Target: <b id="modal-target-name" class="text-red-400">Vikram ➔ Kabir Khan</b></p>
+          </div>
+          <button onclick="closeCourtModal()" class="text-slate-400 hover:text-white text-base">✕</button>
+        </div>
+        <div id="modal-evidence-list" class="space-y-2.5 text-xs"></div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-800">
+        <button 
+          id="btn-download-pdf"
+          onclick="downloadEvidencePdf()" 
+          class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg transition tracking-wider uppercase"
+        >
+          <span>📄</span> Download Signed Annexure (PDF)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentTab = 'ALL';
+    let currentSelectedSuspect = 'Vikram';
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Suspects Data Registry
+    const suspectData = {
+      kabir: {
+        id: "kabir",
+        name: "Kabir Khan (Alias: Boss K)",
+        role: "Syndicate Apex Coordinator",
+        tag: "APEX KINGPIN",
+        tagColor: "bg-red-500/20 text-red-400 border-red-500/30",
+        phone: "+919833445566",
+        account: "ACC-303344 (Apex Traders)",
+        cases: "Named across Delhi, Meerut, Mumbai, Kolkata, and Jaipur FIRs",
+        calls: [{ peer: "Vikram (Delhi)", dur: "620s" }, { peer: "Rohit Verma (Meerut)", dur: "480s" }, { peer: "Tariq Anwar (Kolkata)", dur: "540s" }],
+        money: [{ peer: "Rohit Verma", amount: "₹8,00,000 (Hawala)", dir: "INFLOW" }, { peer: "Farhan Sheikh", amount: "₹3,00,000 (Drug Adv)", dir: "OUTFLOW" }],
+        findings: "Apex bottleneck node. Zero on-ground arrests. 96.2% Graph Betweenness Centrality score."
+      },
+      vikram: {
+        id: "vikram",
+        name: "Vikram (Alias: Vicky)",
+        role: "Ground Arms Smuggler & Vault Operative",
+        tag: "FIELD SUSPECT",
+        tagColor: "bg-purple-500/20 text-purple-400 border-purple-500/30",
+        phone: "+919811223344 & +919899001122 (Burner)",
+        account: "ACC-101122",
+        cases: "FIR-2026-DEL-0102 (Arrested) // Linked to FIR-DEL-1049",
+        calls: [{ peer: "Kabir Khan", dur: "620s" }, { peer: "Rohit Verma", dur: "240s" }],
+        money: [{ peer: "Kabir Khan", amount: "₹50,000", dir: "OUTFLOW" }, { peer: "Rohit Verma", amount: "₹1,50,000", dir: "OUTFLOW" }],
+        findings: "Intercepted with Scorpio DL-1C-4092. Swapped Burner SIM-A for SIM-B on handset IMEI 358941098234120."
+      },
+      rohit: {
+        id: "rohit",
+        name: "Rohit Verma",
+        role: "Hawala Courier & Cash Accountant",
+        tag: "FINANCIAL COURIER",
+        tagColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+        phone: "+919822334455",
+        account: "ACC-202233",
+        cases: "FIR-2026-UP-0884 (Civil Lines Meerut)",
+        calls: [{ peer: "Kabir Khan", dur: "480s" }, { peer: "Farhan Sheikh", dur: "95s" }],
+        money: [{ peer: "Vikram", amount: "₹1,50,000", dir: "INFLOW" }, { peer: "Kabir Khan", amount: "₹8,00,000", dir: "OUTFLOW" }],
+        findings: "Operates shell front 'Apex Traders'. Arrested with ledgers detailing multi-state hawala flows."
+      },
+      farhan: {
+        id: "farhan",
+        name: "Farhan Sheikh",
+        role: "Western Narcotics Distributor",
+        tag: "DRUG CELL",
+        tagColor: "bg-amber-500/20 text-amber-400 border-amber-500/30",
+        phone: "+919844556677",
+        account: "ACC-404455",
+        cases: "FIR-2026-MUM-0451 (Bandra BKC)",
+        calls: [{ peer: "Kabir Khan", dur: "310s" }, { peer: "Vikram", dur: "180s" }],
+        money: [{ peer: "Kabir Khan", amount: "₹3,00,000", dir: "INFLOW" }, { peer: "Global Shell Co", amount: "₹8,50,000", dir: "OUTFLOW" }],
+        findings: "Intercepted near BKC Mumbai with 2.4kg Methamphetamine consignment funded directly by Apex firm."
+      },
+      tariq: {
+        id: "tariq",
+        name: "Tariq Anwar",
+        role: "Cyber Fraud & SIM-Box Operator",
+        tag: "CYBER CELL",
+        tagColor: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
+        phone: "+919855667788",
+        account: "ACC-505566",
+        cases: "FIR-2026-WB-0312 (Park Street Kolkata)",
+        calls: [{ peer: "Kabir Khan", dur: "540s" }],
+        money: [{ peer: "Kabir Khan", amount: "₹2,20,000", dir: "OUTFLOW" }],
+        findings: "Operated 64-port SIM box using 1,200 mule SIMs for routing spoofed banking fraud calls."
+      },
+      anil: {
+        id: "anil",
+        name: "Anil Yadav",
+        role: "Highway Cargo Extortion Lead",
+        tag: "EXTORTION",
+        tagColor: "bg-rose-500/20 text-rose-400 border-rose-500/30",
+        phone: "+919866778899",
+        account: "ACC-606677",
+        cases: "FIR-2026-RJ-0559 (Sindhi Camp Jaipur)",
+        calls: [{ peer: "Kabir Khan", dur: "410s" }],
+        money: [{ peer: "Rohit Verma", amount: "₹1,80,000", dir: "OUTFLOW" }],
+        findings: "Operates NH-48 extortion rackets on container trailers with frequency jammers."
+      },
+      // Disconnected Person
+      ramesh: {
+        id: "ramesh",
+        name: "Ramesh Chand",
+        role: "Rental Cab Driver (Bystander)",
+        tag: "DISCONNECTED / UNLINKED",
+        tagColor: "bg-slate-800 text-slate-300 border-slate-600",
+        phone: "+919877001122",
+        account: "ACC-909911 (Salary Account)",
+        cases: "FIR-2026-DL-0991 (Geeta Colony PS - Detained on Suspicion)",
+        calls: [],
+        money: [],
+        findings: "ISOLATION CONFIRMED: 0 calls with Kabir Khan syndicate, 0 hawala transfers, 0 tower co-locations. Cleared as False Positive / Unconnected suspect."
+      }
+    };
+
+    // Case Details Registry
+    const caseData = {
+      fir_del: {
+        id: "fir_del",
+        title: "FIR-2026-DEL-0102",
+        station: "Kashmere Gate PS, North Delhi",
+        crimeType: "Arms Act & Criminal Conspiracy (Sec 120B)",
+        accused: "Vikram (Vicky)",
+        recovery: "White Scorpio DL-1C-4092, 4 Country Pistols",
+        synopsis: "Weapons drop intercepted at ISBT Kashmere Gate corridor. Orders originated from Meerut handler."
+      },
+      fir_up: {
+        id: "fir_up",
+        title: "FIR-2026-UP-0884",
+        station: "Civil Lines PS, Meerut",
+        crimeType: "PMLA Hawala Operations & Arms Cache",
+        accused: "Rohit Verma",
+        recovery: "Shell firm stamps, Hawala ledgers, ₹18.5L Cash",
+        synopsis: "Warehouse raid at Transport Nagar. Operates financial clearing front 'Apex Traders' for Kabir Khan."
+      },
+      fir_mum: {
+        id: "fir_mum",
+        title: "FIR-2026-MUM-0451",
+        station: "Bandra PS / Anti-Narcotics, Mumbai",
+        crimeType: "NDPS Commercial Trafficking (Sec 22c/29)",
+        accused: "Farhan Sheikh",
+        recovery: "2.4 kg Methamphetamine (MD)",
+        synopsis: "Consignment drop at BKC commercial hub financed via advance RTGS remittance from Apex Traders."
+      },
+      fir_wb: {
+        id: "fir_wb",
+        title: "FIR-2026-WB-0312",
+        station: "Park Street PS, Kolkata",
+        crimeType: "IT Act 66D & SIM-Box Fraud",
+        accused: "Tariq Anwar",
+        recovery: "64-Port VoIP SIM-Box, 1,200 Mule SIMs",
+        synopsis: "Operated unmetered international call spoofing gateway funneling cyber fraud proceeds to Meerut accounts."
+      },
+      fir_rj: {
+        id: "fir_rj",
+        title: "FIR-2026-RJ-0559",
+        station: "Sindhi Camp PS, Jaipur",
+        crimeType: "IPC 392/397 Highway Truck Extortion",
+        accused: "Anil Yadav",
+        recovery: "GPS Jammers, Seized Container Trailer",
+        synopsis: "NH-48 container hijack near bypass. Extorted cash routed into Rohit Verma's intermediary accounts."
+      },
+      fir_del_blind: {
+        id: "fir_del_blind",
+        title: "FIR-2026-DEL-1049",
+        station: "Civil Lines PS, Delhi",
+        crimeType: "Blind Vault Heist (Unknown Suspects)",
+        accused: "Unknown Thieves (Unsolved)",
+        recovery: "Oxy-acetylene cutting marks, aerosol spray",
+        synopsis: "Terrace door forced with crowbar. Safe breached with gas torch. M.O. matched with 89.4% cosine similarity to Vikram."
+      },
+      fir_isolated: {
+        id: "fir_isolated",
+        title: "FIR-2026-DL-0991",
+        station: "Geeta Colony PS, Delhi",
+        crimeType: "Preventive Detention under Suspicion",
+        accused: "Ramesh Chand",
+        recovery: "Standard commercial taxi cab, valid driver license",
+        synopsis: "Detained during highway sweep on suspicion of driving logistics. Post-forensic audit: ZERO association with criminal syndicate."
+      }
+    };
+
+    // Extended High-Resolution Graph Layouts
+    const graphConfigs = {
+      BANK: {
+        title: "FINANCIAL HAWALA & WIRE STREAM // SENDER ➔ RECEIVER",
+        nodes: [
+          { id: "kabir", label: "Kabir Khan", sub: "Apex Traders (Receiver)", type: "kingpin", x: 0.5, y: 0.18 },
+          { id: "rohit", label: "Rohit Verma", sub: "ACC-202233 (Ledger)", type: "person", x: 0.5, y: 0.48 },
+          { id: "vikram", label: "Vikram", sub: "ACC-101122", type: "person", x: 0.12, y: 0.82 },
+          { id: "farhan", label: "Farhan Sheikh", sub: "ACC-404455", type: "person", x: 0.37, y: 0.82 },
+          { id: "tariq", label: "Tariq Anwar", sub: "ACC-505566", type: "person", x: 0.63, y: 0.82 },
+          { id: "anil", label: "Anil Yadav", sub: "ACC-606677", type: "person", x: 0.88, y: 0.82 }
+        ],
+        edges: [
+          { from: "vikram", to: "rohit", label: "₹1.5L IMPS", suspicious: false },
+          { from: "vikram", to: "kabir", label: "₹50k Direct UPI", suspicious: false },
+          { from: "rohit", to: "kabir", label: "₹8.0L Hawala RTGS", suspicious: true },
+          { from: "kabir", to: "farhan", label: "₹3.0L Drug Finance", suspicious: true },
+          { from: "tariq", to: "kabir", label: "₹2.2L Mule Pool", suspicious: true },
+          { from: "anil", to: "rohit", label: "₹1.8L Extortion Dep.", suspicious: true }
+        ]
+      },
+      CALLS: {
+        title: "TELECOM CDR TRAFFIC MATRIX // CALLER ➔ RECEIVER",
+        nodes: [
+          { id: "kabir", label: "Kabir Khan", sub: "+919833445566 (Apex)", type: "kingpin", x: 0.5, y: 0.2 },
+          { id: "vikram", label: "Vikram", sub: "+919811223344", type: "person", x: 0.14, y: 0.78 },
+          { id: "rohit", label: "Rohit Verma", sub: "+919822334455", type: "person", x: 0.38, y: 0.78 },
+          { id: "farhan", label: "Farhan Sheikh", sub: "+919844556677", type: "person", x: 0.62, y: 0.78 },
+          { id: "tariq", label: "Tariq Anwar", sub: "+919855667788", type: "person", x: 0.86, y: 0.78 }
+        ],
+        edges: [
+          { from: "vikram", to: "kabir", label: "620s Coordination", suspicious: false },
+          { from: "rohit", to: "kabir", label: "480s Encrypted", suspicious: true },
+          { from: "kabir", to: "farhan", label: "310s Consignment", suspicious: true },
+          { from: "tariq", to: "kabir", label: "540s SIM-Box Sync", suspicious: true },
+          { from: "vikram", to: "rohit", label: "240s Local Call", suspicious: false }
+        ]
+      },
+      FIR: {
+        title: "CRIMINAL JURISDICTION NETWORK & ISOLATED / DISCONNECTED SUSPECT",
+        nodes: [
+          { id: "kabir", label: "Kabir Khan", sub: "Mastermind Handler", type: "kingpin", x: 0.5, y: 0.18 },
+          { id: "fir_del", label: "FIR-DEL-0102", sub: "Arms Case (Delhi)", type: "case", x: 0.12, y: 0.52 },
+          { id: "fir_up", label: "FIR-UP-0884", sub: "Hawala Cache (Meerut)", type: "case", x: 0.32, y: 0.52 },
+          { id: "fir_mum", label: "FIR-MUM-0451", sub: "MD Drugs (Mumbai)", type: "case", x: 0.52, y: 0.52 },
+          { id: "fir_wb", label: "FIR-WB-0312", sub: "SIM-Box Fraud (Kolkata)", type: "case", x: 0.72, y: 0.52 },
+          { id: "fir_rj", label: "FIR-RJ-0559", sub: "Highway Hijack (Jaipur)", type: "case", x: 0.35, y: 0.82 },
+          
+          // Isolated Case and Person (Zero Edges to Kabir Khan)
+          { id: "fir_isolated", label: "FIR-DL-0991", sub: "Geeta Colony PS (Suspicion)", type: "case", x: 0.88, y: 0.45 },
+          { id: "ramesh", label: "Ramesh Chand", sub: "DISCONNECTED SUSPECT (0 Links)", type: "isolated", x: 0.88, y: 0.82 }
+        ],
+        edges: [
+          { from: "fir_del", to: "kabir", label: "Weapons Supplier", suspicious: true },
+          { from: "fir_up", to: "kabir", label: "Firm Beneficiary", suspicious: true },
+          { from: "fir_mum", to: "kabir", label: "Shipment Funder", suspicious: true },
+          { from: "fir_wb", to: "kabir", label: "VoIP Controller", suspicious: true },
+          { from: "fir_rj", to: "kabir", label: "Extortion Handler", suspicious: true },
+          // Notice: fir_isolated and ramesh have NO edge connecting to Kabir Khan or anyone else
+          { from: "ramesh", to: "fir_isolated", label: "ACCUSED_IN (Local Detainee)", suspicious: false }
+        ]
+      },
+      CHURN: {
+        title: "HARDWARE ROOT ANCHORING // PHYSICAL IMEI HANDSET ➔ BURNER SIMS",
+        nodes: [
+          { id: "vikram", label: "Vikram (Vicky)", sub: "Identified Operator", type: "person", x: 0.5, y: 0.18 },
+          { id: "imei_vikram", label: "IMEI: 358941098234120", sub: "OnePlus Nord Handset", type: "device", x: 0.5, y: 0.5 },
+          { id: "sim_1", label: "+919811223344", sub: "Burner SIM-A (Delhi Drop)", type: "person", x: 0.22, y: 0.82 },
+          { id: "sim_2", label: "+919899001122", sub: "Burner SIM-B (Meerut Drop)", type: "person", x: 0.78, y: 0.82 }
+        ],
+        edges: [
+          { from: "sim_1", to: "imei_vikram", label: "USED_IN (May 11 - Delhi)", suspicious: false },
+          { from: "sim_2", to: "imei_vikram", label: "USED_IN (Jun 03 - Meerut)", suspicious: true },
+          { from: "imei_vikram", to: "vikram", label: "OPERATED_BY (Vikram)", suspicious: true }
+        ]
+      },
+      COLOC: {
+        title: "SPATIO-TEMPORAL PROXIMITY // CELL TOWER RENDEZVOUS (ZERO TELECOM CALLS)",
+        nodes: [
+          { id: "tower_meerut", label: "TWR-MRT-04", sub: "Transport Nagar Industrial Sector", type: "tower", x: 0.5, y: 0.28 },
+          { id: "vikram", label: "Vikram", sub: "Pinged Sector 2 @ 22:40", type: "person", x: 0.26, y: 0.76 },
+          { id: "rohit", label: "Rohit Verma", sub: "Pinged Sector 2 @ 22:30", type: "person", x: 0.74, y: 0.76 }
+        ],
+        edges: [
+          { from: "vikram", to: "tower_meerut", label: "PINGED (Jun 03 22:40)", suspicious: true },
+          { from: "rohit", to: "tower_meerut", label: "PINGED (Jun 03 22:30)", suspicious: true }
+        ]
+      },
+      COMPARE_FIR: {
+        title: "FORENSIC IDENTITY COMPARATOR // UNSOLVED CASE ➔ RESOLVED PERPETRATOR",
+        nodes: [
+          { id: "fir_del_blind", label: "FIR-DEL-1049 (Delhi)", sub: "Commercial Bullion Vault [ACCUSED: UNKNOWN]", type: "case", x: 0.2, y: 0.35 },
+          { id: "fir_up", label: "FIR-UP-0884 (Meerut)", sub: "Warehouse Vault Heist [ACCUSED: VIKRAM]", type: "case", x: 0.8, y: 0.35 },
+          { id: "vikram", label: "Vikram (Vicky)", sub: "RESOLVED COMMON OPERATIVE IDENTITY", type: "person", x: 0.5, y: 0.8 }
+        ],
+        edges: [
+          { from: "fir_del_blind", to: "fir_up", label: "⚡ Semantic M.O. Match: 89.4%", suspicious: true, isMO: true },
+          { from: "fir_up", to: "vikram", label: "SOLVED CHARGE-SHEET", suspicious: false },
+          { from: "vikram", to: "fir_del_blind", label: "➔ PROBABLE SUSPECT (89%)", suspicious: true }
+        ]
+      }
+    };
+
+    let activeGraphNodes = [];
+    let activeGraphEdges = [];
+    let selectedGraphNode = null;
+    let draggedNode = null;
+
+    function setTab(tab) {
+      currentTab = tab;
+      
+      ['ALL', 'BANK', 'CALLS', 'FIR', 'CHURN', 'COLOC', 'COMPARE_FIR'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          if (t === 'COMPARE_FIR') {
+            btn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg text-white bg-amber-600 border border-amber-400 shadow-lg shadow-amber-600/40 flex items-center gap-1.5 transition";
+          } else {
+            btn.className = "px-3 py-1.5 text-xs font-bold rounded-lg bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 flex items-center gap-1.5 transition";
+          }
+        } else {
+          if (t === 'COMPARE_FIR') {
+            btn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg text-amber-300 bg-amber-950/60 border border-amber-500/70 hover:bg-amber-900/60 flex items-center gap-1.5 transition";
+          } else {
+            btn.className = "px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-white flex items-center gap-1.5 transition";
+          }
+        }
+      });
+
+      if (tab === 'ALL') {
+        document.getElementById('view-ALL').classList.remove('hidden');
+        document.getElementById('view-GRAPH').classList.add('hidden');
+        document.getElementById('dossier-title').innerText = "TARGET PROFILE";
+        showEntityDossier('vikram');
+      } else {
+        document.getElementById('view-ALL').classList.add('hidden');
+        document.getElementById('view-GRAPH').classList.remove('hidden');
+        loadGraphView(tab);
+      }
+    }
+
+    function loadGraphView(type) {
+      const cfg = graphConfigs[type];
+      document.getElementById('graph-heading').innerText = cfg.title;
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      activeGraphNodes = cfg.nodes.map(n => ({
+        ...n,
+        canvasX: n.x * canvas.width,
+        canvasY: n.y * canvas.height,
+        radius: (n.type === 'kingpin' || n.type === 'device' || n.type === 'tower') ? 30 : 22
+      }));
+
+      activeGraphEdges = cfg.edges.map(e => ({
+        ...e,
+        fromNode: activeGraphNodes.find(n => n.id === e.from),
+        toNode: activeGraphNodes.find(n => n.id === e.to)
+      }));
+
+      selectedGraphNode = activeGraphNodes[0];
+
+      if (type === 'COMPARE_FIR') {
+        document.getElementById('dossier-title').innerText = "CROSS-FIR FORENSICS";
+        showCompareFIRDossier();
+      } else {
+        document.getElementById('dossier-title').innerText = "TARGET PROFILE";
+        showEntityDossier(activeGraphNodes[0].id);
+      }
+      drawGraph();
+    }
+
+    function drawArrow(ctx, fromX, fromY, toX, toY, targetRadius, color) {
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const angle = Math.atan2(dy, dx);
+      const stopX = toX - targetRadius * Math.cos(angle);
+      const stopY = toY - targetRadius * Math.sin(angle);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.translate(stopX, stopY);
+      ctx.rotate(angle);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-13, -7);
+      ctx.lineTo(-13, 7);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGraph() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      activeGraphEdges.forEach(e => {
+        if (!e.fromNode || !e.toNode) return;
+        const x1 = e.fromNode.canvasX;
+        const y1 = e.fromNode.canvasY;
+        const x2 = e.toNode.canvasX;
+        const y2 = e.toNode.canvasY;
+        const color = e.isMO ? '#f97316' : (e.suspicious ? '#ef4444' : '#06b6d4');
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = e.isMO ? 3.5 : (e.suspicious ? 2.5 : 1.8);
+        if (e.isMO) ctx.setLineDash([8, 4]);
+        else if (e.suspicious) ctx.setLineDash([5, 4]);
+        else ctx.setLineDash([]);
+        ctx.stroke();
+
+        drawArrow(ctx, x1, y1, x2, y2, e.toNode.radius + 3, color);
+
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        ctx.setLineDash([]);
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        const txtW = ctx.measureText(e.label).width;
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(mx - txtW/2 - 6, my - 9, txtW + 12, 18);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(mx - txtW/2 - 6, my - 9, txtW + 12, 18);
+        ctx.fillStyle = e.isMO ? '#ffedd5' : (e.suspicious ? '#fca5a5' : '#a5f3fc');
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(e.label, mx, my);
+      });
+
+      activeGraphNodes.forEach(n => {
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(n.canvasX, n.canvasY, n.radius, 0, 2 * Math.PI);
+
+        if (n.type === 'kingpin') ctx.fillStyle = '#991b1b';
+        else if (n.type === 'case') ctx.fillStyle = '#6b21a8';
+        else if (n.type === 'device') ctx.fillStyle = '#065f46';
+        else if (n.type === 'tower') ctx.fillStyle = '#581c87';
+        else if (n.type === 'isolated') ctx.fillStyle = '#334155';
+        else ctx.fillStyle = '#0f172a';
+        ctx.fill();
+
+        if (n === selectedGraphNode) {
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#06b6d4';
+        } else if (n.type === 'kingpin') {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#ef4444';
+        } else if (n.type === 'isolated') {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#94a3b8';
+          ctx.setLineDash([4, 3]);
+        } else {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#334155';
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const icon = n.type === 'kingpin' ? '👑' : (n.type === 'case' ? '⚖️' : (n.type === 'device' ? '📱' : (n.type === 'tower' ? '📡' : (n.type === 'isolated' ? '🚫' : '👤'))));
+        ctx.fillText(icon, n.canvasX, n.canvasY);
+
+        ctx.font = 'bold 11px "Chakra Petch", sans-serif';
+        const labelW = ctx.measureText(n.label).width;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.95)';
+        ctx.fillRect(n.canvasX - labelW/2 - 6, n.canvasY + n.radius + 4, labelW + 12, 17);
+        ctx.strokeStyle = '#1e293b';
+        ctx.strokeRect(n.canvasX - labelW/2 - 6, n.canvasY + n.radius + 4, labelW + 12, 17);
+        ctx.fillStyle = (n.type === 'isolated') ? '#cbd5e1' : '#f8fafc';
+        ctx.fillText(n.label, n.canvasX, n.canvasY + n.radius + 13);
+
+        ctx.font = '9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = (n.type === 'isolated') ? '#94a3b8' : '#64748b';
+        ctx.fillText(n.sub, n.canvasX, n.canvasY + n.radius + 31);
+      });
+    }
+
+    // Comprehensive Entity Dispatcher (Solves Mistake 1)
+    function showEntityDossier(nodeId) {
+      if (suspectData[nodeId]) {
+        renderSuspectProfile(nodeId);
+      } else if (caseData[nodeId]) {
+        renderCaseProfile(nodeId);
+      } else if (nodeId.includes('imei')) {
+        renderDeviceProfile();
+      } else if (nodeId.includes('tower')) {
+        renderTowerProfile();
+      } else {
+        renderSuspectProfile('vikram');
+      }
+    }
+
+    // 1. Suspect Profile Renderer
+    function renderSuspectProfile(key) {
+      const data = suspectData[key];
+      currentSelectedSuspect = data.name.split(' ')[0];
+
+      document.getElementById('dossier-title').innerText = "SUSPECT IDENTITY";
+      document.getElementById('dossier-tag').className = `text-[10px] font-mono px-2 py-0.5 rounded border font-bold ${data.tagColor}`;
+      document.getElementById('dossier-tag').innerText = data.tag;
+
+      let callsHtml = data.calls.length > 0 ? data.calls.map(c => `
+        <li class="flex justify-between py-0.5 border-b border-slate-900">
+          <span>${c.peer}</span>
+          <b class="text-cyan-400">${c.dur}</b>
+        </li>
+      `).join('') : '<p class="text-[10px] text-slate-500 italic py-1">ZERO Intercepted calls with syndicate</p>';
+
+      let moneyHtml = data.money.length > 0 ? data.money.map(m => `
+        <li class="flex justify-between py-0.5 border-b border-slate-900">
+          <span>${m.peer}</span>
+          <b class="${m.dir === 'INFLOW' ? 'text-emerald-400' : 'text-amber-400'}">${m.amount}</b>
+        </li>
+      `).join('') : '<p class="text-[10px] text-slate-500 italic py-1">ZERO Hawala or banking transactions detected</p>';
+
+      const isIsolated = key === 'ramesh';
+
+      document.getElementById('dossier-details').innerHTML = `
+        <div class="bg-slate-900/80 p-2.5 rounded-xl border ${isIsolated ? 'border-slate-700' : 'border-slate-800'} space-y-1">
+          <p class="text-base font-bold text-white">${data.name}</p>
+          <p class="${isIsolated ? 'text-slate-400' : 'text-cyan-400'} font-semibold text-xs">${data.role}</p>
+          <div class="pt-1.5 text-[11px] text-slate-400 space-y-0.5">
+            <p>📱 ${data.phone}</p>
+            <p>💳 ${data.account}</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80">
+          <span class="text-[10px] text-slate-500 font-bold block mb-1">INTERCEPTED CALL LOGS (CDR)</span>
+          <ul class="text-[11px] text-slate-300 space-y-0.5">${callsHtml}</ul>
+        </div>
+
+        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80">
+          <span class="text-[10px] text-slate-500 font-bold block mb-1">HAWALA & WIRE TRAIL</span>
+          <ul class="text-[11px] text-slate-300 space-y-0.5">${moneyHtml}</ul>
+        </div>
+
+        <div class="${isIsolated ? 'bg-amber-950/40 border-amber-900/60 text-amber-300' : 'bg-blue-950/30 border-blue-900/50 text-blue-300'} border p-2.5 rounded-lg text-[11px] leading-relaxed">
+          <b>AI Graph Metric:</b> ${data.findings}
+        </div>
+      `;
+
+      const courtBtn = document.getElementById('court-dossier-btn');
+      if (isIsolated) {
+        courtBtn.disabled = true;
+        courtBtn.className = "w-full py-2.5 bg-slate-800 text-slate-500 font-bold rounded-xl text-xs flex items-center justify-center gap-2 cursor-not-allowed uppercase font-mono";
+        courtBtn.innerHTML = "<span>🚫</span> Excluded From Syndicate Chargesheet";
+      } else {
+        courtBtn.disabled = false;
+        courtBtn.className = "w-full py-2.5 bg-gradient-to-r from-red-700 to-red-800 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-xl shadow-red-950/50 transition tracking-wider uppercase font-mono";
+        courtBtn.innerHTML = "<span>⚖️</span> Generate Section 65B Dossier";
+      }
+    }
+
+    // 2. Case / FIR Profile Renderer
+    function renderCaseProfile(caseId) {
+      const c = caseData[caseId];
+      document.getElementById('dossier-title').innerText = "CASE RECORD (CCTNS)";
+      document.getElementById('dossier-tag').className = "text-[10px] font-mono px-2 py-0.5 rounded border font-bold bg-purple-500/20 text-purple-400 border-purple-500/30";
+      document.getElementById('dossier-tag').innerText = "POLICE RECORD";
+
+      document.getElementById('dossier-details').innerHTML = `
+        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-purple-900/50 space-y-1">
+          <p class="text-sm font-bold text-purple-300">${c.title}</p>
+          <p class="text-white font-medium text-xs">${c.crimeType}</p>
+          <p class="text-slate-400 text-[11px] mt-0.5">🏛️ ${c.station}</p>
+        </div>
+
+        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80 space-y-1">
+          <span class="text-[10px] text-slate-500 font-bold block">FORMALLY NAMED ACCUSED:</span>
+          <p class="text-xs font-bold text-white">${c.accused}</p>
+        </div>
+
+        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80 space-y-1">
+          <span class="text-[10px] text-slate-500 font-bold block">RECOVERIES / EVIDENCE SEIZED:</span>
+          <p class="text-slate-300 text-[11px]">${c.recovery}</p>
+        </div>
+
+        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80 space-y-1">
+          <span class="text-[10px] text-slate-500 font-bold block">INVESTIGATIVE SYNOPSIS:</span>
+          <p class="text-slate-300 text-[11px] leading-relaxed">${c.synopsis}</p>
+        </div>
+      `;
+    }
+
+    // 3. Hardware IMEI Profile Renderer
+    function renderDeviceProfile() {
+      document.getElementById('dossier-title').innerText = "HARDWARE ANCHOR";
+      document.getElementById('dossier-tag').className = "text-[10px] font-mono px-2 py-0.5 rounded border font-bold bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
+      document.getElementById('dossier-tag').innerText = "IMEI TELEMETRY";
+
+      document.getElementById('dossier-details').innerHTML = `
+        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-emerald-900/50 space-y-1">
+          <p class="text-xs text-slate-400">IMEI IDENTIFIER</p>
+          <p class="text-sm font-bold text-emerald-300">358941098234120</p>
+          <p class="text-slate-400 text-[11px]">Handset: OnePlus Nord 5G (Verified)</p>
+        </div>
+        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80 space-y-1">
+          <span class="text-[10px] text-slate-500 font-bold block">SIM CHURN ROTATION DETECTED:</span>
+          <p class="text-[11px] text-slate-300">1. +919811223344 (Active May 11, Delhi)</p>
+          <p class="text-[11px] text-amber-300 font-bold">2. +919899001122 (Swapped Jun 03, Meerut)</p>
+        </div>
+        <div class="bg-emerald-950/30 border border-emerald-900/50 p-2.5 rounded-lg text-emerald-300 text-[11px] leading-relaxed">
+          <b>Forensic Verdict:</b> Handset identity preserved while SIM cards were swapped to bypass wiretaps. Unified operator: <b>Vikram (Vicky)</b>.
+        </div>
+      `;
+    }
+
+    // 4. Tower Profile Renderer
+    function renderTowerProfile() {
+      document.getElementById('dossier-title').innerText = "CELL TOWER SECTOR";
+      document.getElementById('dossier-tag').className = "text-[10px] font-mono px-2 py-0.5 rounded border font-bold bg-purple-500/20 text-purple-400 border-purple-500/30";
+      document.getElementById('dossier-tag').innerText = "TOWER TELEMETRY";
+
+      document.getElementById('dossier-details').innerHTML = `
+        <div class="bg-slate-900/80 p-2.5 rounded-xl border border-purple-900/50 space-y-1">
+          <p class="text-sm font-bold text-purple-300">TWR-MRT-04 (Sector 2)</p>
+          <p class="text-slate-400 text-[11px]">Transport Nagar Industrial Area, Meerut</p>
+        </div>
+        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80 space-y-1.5 text-[11px]">
+          <span class="text-[10px] text-slate-500 font-bold block">PROXIMITY DETECTIONS:</span>
+          <p class="text-cyan-400 font-bold">Rohit Verma: 22:30:00 IST</p>
+          <p class="text-purple-300 font-bold">Vikram: 22:40:00 IST</p>
+        </div>
+        <div class="bg-purple-950/30 border border-purple-900/50 p-2.5 rounded-lg text-purple-300 text-[11px] leading-relaxed">
+          <b>Shadow Rendezvous Score: 92.4%</b><br/>
+          Co-located within 10 minutes at the warehouse before cash transfer. Zero phone calls between them during that hour.
+        </div>
+      `;
+    }
+
+    // Click Detection Listener
+    canvas.addEventListener('mousedown', e => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const clicked = activeGraphNodes.find(n => Math.sqrt((n.canvasX - x)**2 + (n.canvasY - y)**2) <= n.radius + 7);
+      if (clicked) {
+        draggedNode = clicked;
+        selectedGraphNode = clicked;
+        if (currentTab === 'COMPARE_FIR') {
+          showCompareFIRDossier();
+        } else {
+          showEntityDossier(clicked.id);
+        }
+        drawGraph();
+      }
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (draggedNode) {
+        const rect = canvas.getBoundingClientRect();
+        draggedNode.canvasX = Math.max(35, Math.min(canvas.width - 35, e.clientX - rect.left));
+        draggedNode.canvasY = Math.max(35, Math.min(canvas.height - 35, e.clientY - rect.top));
+        drawGraph();
+      }
+    });
+
+    window.addEventListener('mouseup', () => { draggedNode = null; });
+
+    function showCompareFIRDossier() {
+      document.getElementById('dossier-title').innerText = "CROSS-FIR RESOLVED";
+      document.getElementById('dossier-tag').className = "text-[10px] font-mono px-2 py-0.5 rounded border font-bold bg-amber-500/20 text-amber-400 border-amber-500/30";
+      document.getElementById('dossier-tag').innerText = "NLP M.O. MATCH";
+
+      document.getElementById('dossier-details').innerHTML = `
+        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-amber-900/60 space-y-1">
+          <div class="flex justify-between items-center">
+            <h4 class="text-sm font-bold text-amber-400">Cosine Match: 89.4%</h4>
+            <span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/30">CONFIDENT</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Comparing: <b>FIR-DEL-1049</b> vs <b>FIR-UP-0884</b></p>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="bg-slate-900/50 p-2 rounded-lg border border-slate-800 text-[11px]">
+            <span class="text-[10px] text-purple-400 font-bold block mb-0.5">FIR-DEL-1049 (Blind Vault Burglary)</span>
+            <p class="text-slate-300 leading-tight">"Forced terrace breach using crowbar. Safe cut with gas-cutter between 2:30 - 4:00 AM. CCTV blinded with black spray paint."</p>
+          </div>
+
+          <div class="bg-slate-900/50 p-2 rounded-lg border border-slate-800 text-[11px]">
+            <span class="text-[10px] text-emerald-400 font-bold block mb-0.5">FIR-UP-0884 (Meerut Solved Case)</span>
+            <p class="text-slate-300 leading-tight">"Rooftop terrace entry using iron crowbar. Safe cut open with gas torch between 2:00 - 3:30 AM. Cameras sprayed with black aerosol."</p>
+            <p class="text-amber-400 font-bold mt-1 text-[10px]">➔ Accused: Vikram (Vicky)</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800 text-[11px] space-y-1">
+          <span class="text-[10px] text-slate-500 font-bold block">SHARED FORENSIC MOTIFS</span>
+          <div class="flex flex-wrap gap-1">
+            <span class="bg-amber-500/10 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded text-[10px]">⚡ Rooftop Breach</span>
+            <span class="bg-amber-500/10 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded text-[10px]">⚡ Gas Torch</span>
+            <span class="bg-amber-500/10 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded text-[10px]">⚡ Camera Spray Mask</span>
+            <span class="bg-amber-500/10 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded text-[10px]">⚡ 02:00 - 04:00 Window</span>
+          </div>
+        </div>
+
+        <div class="bg-purple-950/40 border border-purple-900/60 p-2 rounded-lg text-purple-300 text-[11px] leading-relaxed">
+          <b>Resolution Finding:</b> Unidentified perpetrator in Delhi bullion vault matches physical execution style of <b>Vikram</b>. Immediate custody transfer advised.
+        </div>
+      `;
+    }
+
+    function openCourtModal() {
+      document.getElementById('court-modal').classList.remove('hidden');
+      document.getElementById('modal-target-name').innerText = `${currentSelectedSuspect} ➔ Kabir Khan`;
+      const list = document.getElementById('modal-evidence-list');
+
+      list.innerHTML = `
+        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800 space-y-1">
+          <div class="flex justify-between text-[10px]"><span class="font-bold text-cyan-400">HOP 1: TELECOM INTERCEPT</span><span class="text-slate-400">Verified</span></div>
+          <p class="font-bold text-white">${currentSelectedSuspect} ➔ Kabir Khan</p>
+          <p class="text-[11px] text-slate-300">Direct encrypted communication captured on CSP CDR telemetry switches.</p>
+          <span class="text-[10px] text-emerald-400 font-mono">Proof: Telecom Lawful Intercept Log</span>
+        </div>
+        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800 space-y-1">
+          <div class="flex justify-between text-[10px]"><span class="font-bold text-emerald-400">HOP 2: HAWALA WIRE STREAM</span><span class="text-slate-400">Verified</span></div>
+          <p class="font-bold text-white">${currentSelectedSuspect} ➔ Apex Traders (Kabir Khan)</p>
+          <p class="text-[11px] text-slate-300">Pooled Hawala remittance flagged. Routed to mastermind beneficiary.</p>
+          <span class="text-[10px] text-emerald-400 font-mono">Proof: Banking STR Reference</span>
+        </div>
+      `;
+    }
+
+    function closeCourtModal() {
+      document.getElementById('court-modal').classList.add('hidden');
+    }
+
+    function downloadEvidencePdf() {
+      const btn = document.getElementById('btn-download-pdf');
+      btn.innerText = "COMPILING LEGAL PDF...";
+      btn.disabled = true;
+
+      fetch('/api/evidence/export-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source_name: currentSelectedSuspect, target_name: "Kabir Khan" })
+      })
+      .then(res => res.blob())
+      .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `ChargeSheet_Dossier_${currentSelectedSuspect}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        btn.innerHTML = "<span>📄</span> Download Signed Annexure (PDF)";
+        btn.disabled = false;
+      });
+    }
+
+    // Initial Load
+    showEntityDossier('vikram');
+  </script>
+</body>
+</html>
